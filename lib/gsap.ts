@@ -10,6 +10,7 @@ if (typeof window !== "undefined") {
 
 let refreshCall: gsap.core.Tween | null = null;
 
+
 /**
  * Convex sections resolve at different times and change the page height.
  * Components call this after they create triggers; calls are debounced into
