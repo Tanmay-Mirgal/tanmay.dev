@@ -9,6 +9,10 @@ interface VelocityRibbonProps {
   className?: string;
   /** Seconds for one full loop at rest */
   duration?: number;
+  /** -1 drifts left (default), 1 drifts right */
+  direction?: 1 | -1;
+  /** "serif": italic serif. "syne": uppercase architectural outline */
+  look?: "serif" | "syne";
 }
 
 const BASE = 1;
@@ -19,7 +23,7 @@ const MAX_BOOST = 6;
  * pills, no boxes. It drifts left at rest and speeds up with Lenis scroll velocity, then
  * eases back. With reduced motion it stands still and wraps.
  */
-export function VelocityRibbon({ items, className = "", duration = 70 }: VelocityRibbonProps) {
+export function VelocityRibbon({ items, className = "", duration = 70, direction = -1, look = "serif" }: VelocityRibbonProps) {
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -29,7 +33,7 @@ export function VelocityRibbon({ items, className = "", duration = 70 }: Velocit
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const track = el.querySelector("[data-track]");
-        const loop = gsap.fromTo(track, { xPercent: 0 }, { xPercent: -50, duration, ease: "none", repeat: -1 });
+        const loop = gsap.fromTo(track, { xPercent: direction === -1 ? 0 : -50 }, { xPercent: direction === -1 ? -50 : 0, duration, ease: "none", repeat: -1 });
         let boost = BASE;
         const tick = () => {
           const target = BASE + Math.min(Math.abs(scrollStore.velocity) * 0.12, MAX_BOOST);
@@ -44,7 +48,7 @@ export function VelocityRibbon({ items, className = "", duration = 70 }: Velocit
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [items.length, duration] }
+    { scope: root, dependencies: [items.length, duration, direction] }
   );
 
   if (items.length === 0) return null;
@@ -58,11 +62,24 @@ export function VelocityRibbon({ items, className = "", duration = 70 }: Velocit
             key={copy}
             aria-hidden={copy === 1}
             aria-label={copy === 0 ? "Disciplines" : undefined}
-            className="flex shrink-0 items-center whitespace-nowrap motion-reduce:flex-wrap motion-reduce:whitespace-normal"
+            className={`flex shrink-0 items-center whitespace-nowrap motion-reduce:flex-wrap motion-reduce:whitespace-normal ${
+              copy === 1 ? "motion-reduce:hidden" : ""
+            }`}
           >
-            {items.map((item) => (
-              <li key={`${copy}-${item}`} className="flex items-center">
-                <span className="t-serif text-[clamp(1.6rem,3.2vw,3rem)] italic leading-none">{item}</span>
+            {items.map((item, n) => (
+              <li key={`${copy}-${item}`} className="flex items-baseline">
+                <span aria-hidden="true" className="t-catalog mr-3 self-start pt-[0.4em] opacity-55">
+                  {String(n + 1).padStart(2, "0")}
+                </span>
+                <span
+                  className={
+                    look === "syne"
+                      ? "t-syne text-[clamp(1.1rem,2.4vw,2.2rem)] !leading-none text-transparent [-webkit-text-stroke:1px_var(--page-ink)]"
+                      : "t-serif text-[clamp(1.6rem,3.2vw,3rem)] italic leading-none"
+                  }
+                >
+                  {item}
+                </span>
                 <span
                   aria-hidden="true"
                   className="px-[clamp(1rem,2.2vw,2.2rem)] font-light text-[var(--accent-ochre)] text-[clamp(1.6rem,3.2vw,3rem)] leading-none"

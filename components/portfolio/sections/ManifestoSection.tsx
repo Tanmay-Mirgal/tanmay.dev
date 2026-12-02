@@ -5,6 +5,7 @@ import { useSkillGroups, useSkills } from "@/components/portfolio/PortfolioData"
 import { KineticTextMask } from "@/components/ui/KineticTextMask";
 import { Rule } from "@/components/ui/Rule";
 import { VelocityRibbon } from "@/components/ui/VelocityRibbon";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { useRuleReveal } from "@/hooks/useRuleReveal";
 
 const pad = (n: number) => String(n + 1).padStart(2, "0");
@@ -37,6 +38,8 @@ export function ManifestoSection() {
 
   useRuleReveal(root, [skills?.length, groups?.length]);
 
+
+
   // The toolkit sorted into engineering pillars, each tag once, in Convex order
   const pillars = useMemo(() => {
     const seen = new Set<string>();
@@ -51,18 +54,28 @@ export function ManifestoSection() {
     return buckets.filter((b) => b.tags.length > 0);
   }, [groups]);
 
-  // Every tag in the toolkit, once, in the order Convex holds them
-  const ribbon = useMemo(() => {
-    const seen = new Set<string>();
-    return (groups ?? [])
-      .flatMap((g) => g.tags)
-      .filter((tag) => {
-        const key = tag.toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
+  // The ribbons carry the pillar names only; the tags live in the matrix below
+  const pillarNames = useMemo(() => pillars.map((p) => p.title), [pillars]);
+
+  // Each pillar's tag line drifts sideways as it crosses the screen, alternating direction.
+  // Pure transform, scrubbed to scroll: no React state involved.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 640px)", () => {
+        gsap.utils.toArray<HTMLElement>("[data-drift]", root.current).forEach((el, i) => {
+          const dir = i % 2 === 0 ? 1 : -1;
+          gsap.fromTo(
+            el,
+            { x: dir * 56 },
+            { x: dir * -56, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } }
+          );
+        });
       });
-  }, [groups]);
+      return () => mm.revert();
+    },
+    { scope: root, dependencies: [pillars.length] }
+  );
 
   return (
     <section
@@ -70,7 +83,7 @@ export function ManifestoSection() {
       ref={root}
       data-room="gallery"
       aria-labelledby="manifesto-title"
-      className="relative scroll-mt-0 py-[clamp(6rem,13vw,13rem)]"
+      className="relative scroll-mt-0 overflow-x-clip py-[clamp(6rem,13vw,13rem)]"
     >
       <div className="shell">
         <p className="t-catalog mb-[clamp(2.5rem,6vw,5rem)] flex items-center gap-3 opacity-70">
@@ -91,7 +104,7 @@ export function ManifestoSection() {
         </p>
 
         <div className="-mx-[var(--gutter)] mt-[clamp(4rem,9vw,8rem)] border-y border-[color-mix(in_srgb,var(--page-ink)_26%,transparent)] py-[clamp(1rem,2vw,1.6rem)]">
-          <VelocityRibbon items={ribbon} />
+          <VelocityRibbon items={pillarNames} duration={60} />
         </div>
 
         {/* Practice: Convex `skills` */}
@@ -149,7 +162,7 @@ export function ManifestoSection() {
                     <h3 className="t-syne col-span-10 text-[clamp(0.95rem,1.4vw,1.2rem)] !leading-[1.2] sm:col-span-4">
                       {group.title}
                     </h3>
-                    <p className="col-span-10 col-start-3 text-[0.98rem] leading-[1.9] sm:col-span-7 sm:col-start-6">
+                    <p data-drift className="col-span-10 col-start-3 text-[0.98rem] leading-[1.9] will-change-transform sm:col-span-7 sm:col-start-6">
                       {group.tags.map((tag, t) => (
                         <Fragment key={`${tag}-${t}`}>
                           {t > 0 && (
