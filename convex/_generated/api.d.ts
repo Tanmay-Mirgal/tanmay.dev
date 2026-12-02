@@ -9,6 +9,7 @@
  */
 
 import type * as clear from "../clear.js";
+import type * as messages from "../messages.js";
 import type * as portfolio from "../portfolio.js";
 import type * as seed from "../seed.js";
 
@@ -20,6 +21,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   clear: typeof clear;
+  messages: typeof messages;
   portfolio: typeof portfolio;
   seed: typeof seed;
 }>;

@@ -1,78 +1,72 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import { X } from "lucide-react";
-import { Achievement } from "@/types";
+import { AnimatePresence, motion } from "motion/react";
+import type { Achievement } from "@/types";
 import { useDialog } from "@/hooks/useDialog";
 
+const OPEN = [0.16, 1, 0.3, 1] as const;
+
 interface AchievementModalProps {
-  selectedAchievement: Achievement | null;
-  setSelectedAchievement: (achievement: Achievement | null) => void;
+  selected: Achievement | null;
+  onClose: () => void;
 }
 
-export const AchievementModal = ({ selectedAchievement, setSelectedAchievement }: AchievementModalProps) => {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const close = () => setSelectedAchievement(null);
+/** The certificate, full-bleed on charcoal, with its caption. Escape closes; Lenis is held still behind it. */
+export function AchievementModal({ selected, onClose }: AchievementModalProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useDialog(selected !== null, onClose, ref);
 
-  useDialog(selectedAchievement !== null, close, dialogRef);
+  if (!mounted) return null;
 
-  if (!selectedAchievement) return null;
+  return createPortal(
+    <AnimatePresence>
+      {selected && (
+        <motion.div
+          key={selected.url}
+          ref={ref}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="certificate-title"
+          tabIndex={-1}
+          data-lenis-prevent
+          initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
+          animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+          exit={{ clipPath: "inset(100% 0% 0% 0%)" }}
+          transition={{ duration: 0.85, ease: OPEN }}
+          onClick={onClose}
+          className="fixed inset-0 z-[55] flex flex-col bg-[#0E0D0C] p-[var(--gutter)] text-[#F2EDE4]"
+        >
+          <div className="flex items-center justify-between gap-6" onClick={(e) => e.stopPropagation()}>
+            <p className="t-catalog opacity-70">
+              {selected.org} <span aria-hidden="true">/</span> {selected.date}
+            </p>
+            <button type="button" onClick={onClose} data-cursor="CLOSE" className="t-catalog u-link py-2" aria-label="Close preview (Escape)">
+              Close ✕
+            </button>
+          </div>
 
-  return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="record-modal-title"
-      tabIndex={-1}
-      className="animate-fade-in fixed inset-0 z-[2000] flex flex-col bg-ink/97 p-4 backdrop-blur-sm sm:p-8"
-      onClick={close}
-    >
-      <div
-        className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
-          <p className="label">
-            {selectedAchievement.org} <span className="mx-2 text-faint">/</span> {selectedAchievement.date}
-          </p>
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close preview"
-            className="border-[3px] border-paper bg-yellow p-2.5 transition-transform hover:translate-x-[2px] hover:translate-y-[2px]"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
+          <div className="relative my-6 min-h-0 flex-1" onClick={(e) => e.stopPropagation()}>
+            {selected.type === "pdf" ? (
+              <iframe src={selected.url} title={selected.title} className="h-full w-full bg-white" />
+            ) : (
+              <Image src={selected.url} alt={selected.title} fill priority sizes="100vw" className="object-contain" />
+            )}
+          </div>
 
-        <div className="relative my-5 min-h-0 flex-1 overflow-hidden border-[3px] border-paper bg-surface shadow-[8px_8px_0_#0f0f0f]">
-          {selectedAchievement.type === "pdf" ? (
-            <iframe
-              src={selectedAchievement.url}
-              title={selectedAchievement.title}
-              className="h-full w-full bg-white"
-            />
-          ) : (
-            <Image
-              src={selectedAchievement.url}
-              alt={selectedAchievement.title}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 1024px"
-              className="object-contain p-3"
-            />
-          )}
-        </div>
-
-        <div className="max-w-2xl space-y-2 pb-1">
-          <h3 id="record-modal-title" className="text-lg font-bold uppercase leading-snug">
-            {selectedAchievement.title}
-          </h3>
-          <p className="text-sm leading-relaxed text-mute">{selectedAchievement.desc}</p>
-        </div>
-      </div>
-    </div>
+          <div className="max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 id="certificate-title" className="t-serif text-[clamp(1.6rem,3vw,2.6rem)] leading-[1.05]">
+              {selected.title}
+            </h3>
+            <p className="mt-3 text-[0.95rem] leading-[1.7] opacity-75">{selected.desc}</p>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
-};
+}

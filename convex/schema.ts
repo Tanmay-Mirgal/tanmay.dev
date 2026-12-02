@@ -47,4 +47,10 @@ export default defineSchema({
     tags: v.array(v.string()),
     order: v.optional(v.float64()),
   }),
+  // Contact-form submissions. Read them in the Convex dashboard (Data > messages).
+  messages: defineTable({
+    email: v.string(),
+    subject: v.optional(v.string()),
+    message: v.string(),
+  }).index("by_email", ["email"]),
 });

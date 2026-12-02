@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { getLenis } from "@/components/webgl/SmoothScroll";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), iframe, input, textarea, select, [tabindex]:not([tabindex="-1"])';
@@ -25,6 +26,8 @@ export function useDialog(
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Lenis scrolls the window itself, so overflow:hidden alone doesn't freeze the page behind
+    getLenis()?.stop();
 
     const container = containerRef.current;
     const focusables = () =>
@@ -56,6 +59,7 @@ export function useDialog(
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      getLenis()?.start();
       previouslyFocused?.focus?.();
     };
   }, [open, containerRef]);

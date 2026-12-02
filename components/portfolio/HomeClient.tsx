@@ -2,47 +2,46 @@
 
 import React from "react";
 
-// Chrome
-import { NAV_ITEMS } from "@/components/portfolio/SidebarNav";
-import { TopBar } from "@/components/portfolio/TopBar";
-import { SiteFooter } from "@/components/portfolio/SiteFooter";
+import { GalleryHeader, NAV_ITEMS } from "@/components/portfolio/GalleryHeader";
+import { RoomInversion } from "@/components/portfolio/RoomInversion";
+import { ExhibitionPreloader } from "@/components/ui/ExhibitionPreloader";
+import { MagneticLensCursor } from "@/components/ui/MagneticLensCursor";
+import { SceneRoot } from "@/components/webgl/SceneRoot";
+import { SmoothScroll } from "@/components/webgl/SmoothScroll";
 import { useActiveSection } from "@/hooks/useActiveSection";
 
-// Sections
 import { HeroSection } from "@/components/portfolio/sections/HeroSection";
-import { WorkSection } from "@/components/portfolio/sections/WorkSection";
+import { ManifestoSection } from "@/components/portfolio/sections/ManifestoSection";
+import { LeetCodeArchive } from "@/components/sections/LeetCodeArchive";
 import { ProjectsSection } from "@/components/portfolio/sections/ProjectsSection";
-import { SkillsSection } from "@/components/portfolio/sections/SkillsSection";
-import { EducationSection } from "@/components/portfolio/sections/EducationSection";
-import { AchievementsSection } from "@/components/portfolio/sections/AchievementsSection";
-import { CertificationsSection } from "@/components/portfolio/sections/CertificationsSection";
-import { PublicationsSection } from "@/components/portfolio/sections/PublicationsSection";
-import { ContactSection } from "@/components/portfolio/sections/ContactSection";
+import { ArchiveSection } from "@/components/portfolio/sections/ArchiveSection";
+import { DialogueSection } from "@/components/portfolio/sections/DialogueSection";
 
-const SECTION_IDS = ["top", ...NAV_ITEMS.map((item) => item.id)];
+const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 
 export function HomeClient() {
-  const current = useActiveSection(SECTION_IDS);
-  // The hero isn't in the nav, so nothing is highlighted while it's on screen.
-  const activeSection = current === "top" ? "" : current;
+  const activeSection = useActiveSection(SECTION_IDS);
 
   return (
     <>
-      <TopBar activeSection={activeSection} />
+      <ExhibitionPreloader />
+      <SmoothScroll />
+      <RoomInversion />
+      <SceneRoot />
+      <MagneticLensCursor />
+      <GalleryHeader activeSection={activeSection} />
 
+      {/* No z-index here: <main> must not become a stacking context, or the blend-mode type
+          in the hero could not see the WebGL canvas behind it. Sections are `relative`, which
+          paints them above the canvas without isolating them. */}
       <main id="main" className="relative">
         <HeroSection />
-        <WorkSection />
+        <ManifestoSection />
+        <LeetCodeArchive />
         <ProjectsSection />
-        <SkillsSection />
-        <EducationSection />
-        <AchievementsSection />
-        <CertificationsSection />
-        <PublicationsSection />
-        <ContactSection />
+        <ArchiveSection />
+        <DialogueSection />
       </main>
-
-      <SiteFooter />
     </>
   );
 }

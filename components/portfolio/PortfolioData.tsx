@@ -38,6 +38,12 @@ export function useExperience() {
   return live ?? experience;
 }
 
+export function useSkills() {
+  const live = useQuery(api.portfolio.getSkills);
+  const { skills } = useContext(SnapshotContext);
+  return live ?? skills;
+}
+
 export function useSkillGroups() {
   const live = useQuery(api.portfolio.getSkillGroups);
   const { skillGroups } = useContext(SnapshotContext);

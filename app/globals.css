@@ -1,253 +1,174 @@
 @import "tailwindcss";
 
-/* Font utilities (font-display / font-sans / font-mono). `inline` resolves the
-   next/font variables, which live on <body>, at the point of use. */
+/* Chiaroscuro Gallery.
+   Two rooms: a volcanic-charcoal room and a museum-alabaster room. The page
+   background and ink swap between them on scroll (GSAP animates --page-bg and
+   --page-ink on <html>), so every surface reads the live pair instead of a fixed colour. */
+
 @theme inline {
-  --font-display: var(--font-archivo-black), "Arial Black", Impact, sans-serif;
+  --font-serif: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-syne: var(--font-syne), "Arial Black", sans-serif;
   --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Poster palette: cream paper, near-black ink, electric blue and one yellow.
-   Token names are kept from earlier builds so every component keeps working:
-   `ink` is the page background and `paper` is the text colour on it.
-   `static` always emits these as :root custom properties for hand-written CSS. */
 @theme static {
-  --color-ink: #f3efe4;
-  --color-surface: #fbf8ef;
-  --color-paper: #0f0f0f;
-  --color-blue: #2c4bff;
-  --color-yellow: #ffd84a;
-  --color-line: rgb(15 15 15 / 0.2);
-  --color-mute: rgb(15 15 15 / 0.7);
-  --color-faint: rgb(15 15 15 / 0.45);
+  --color-void: #0e0d0c;
+  --color-gallery: #eae5dc;
+  --color-vermilion: #ff4d2d;
+  --color-ochre: #d9a05b;
+  --color-ink-light: #f2ede4;
+  --color-ink-dark: #141312;
 
-  --text-caption: 0.75rem;
-  --text-ui: 0.875rem;
-  --text-body: 1rem;
-  --text-h3: clamp(1.2rem, 1.9vw, 1.55rem);
-  --text-h2: clamp(1.6rem, 4vw, 2.5rem);
-  --text-h1: clamp(2rem, 5vw, 4rem);
-  --text-hero: clamp(2.4rem, 11vw, 9rem);
+  /* The live pair. These follow the room the visitor is standing in. */
+  --color-page: var(--page-bg);
+  --color-ink: var(--page-ink);
+
+  --ease-gallery: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Typographic scale tokens (consolidated scale: <= 8 steps) */
 :root {
-  --text-caption: 0.75rem;                       /* 12px - badges, metadata, code labels */
-  --text-ui: 0.875rem;                           /* 14px - buttons, form controls, secondary info */
-  --text-body: 1rem;                             /* 16px - body copy, descriptions, list text */
-  --text-h3: clamp(1.2rem, 1.9vw, 1.55rem);       /* ~20-25px - card and subsection headers */
-  --text-h2: clamp(1.6rem, 4vw, 2.5rem);         /* ~26-40px - section headers */
-  --text-h1: clamp(2rem, 5vw, 4rem);             /* ~32-64px - major display headers */
-  --text-hero: clamp(2.4rem, 11vw, 9rem);        /* ~38-144px - hero banner display */
-  --gutter: clamp(1.25rem, 3.4vw, 3rem);
-  color-scheme: light;
+  --bg-void: #0e0d0c;
+  --bg-gallery: #eae5dc;
+  --accent-vermilion: #ff4d2d;
+  --accent-ochre: #d9a05b;
+  --ink-light: #f2ede4;
+  --ink-dark: #141312;
+
+  --page-bg: var(--bg-void);
+  --page-ink: var(--ink-light);
+  --page-rule: rgb(242 237 228 / 0.18);
+  --gutter: clamp(1.25rem, 3.6vw, 3.5rem);
+  --header-h: 76px;
+  color-scheme: dark;
 }
 
 html {
-  background-color: var(--color-ink);
-  scroll-behavior: smooth;
+  background-color: var(--page-bg);
+}
+
+/* Lenis owns smooth scrolling; native smooth-scroll would fight it */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 body {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--page-bg);
+  color: var(--page-ink);
   font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--accent-vermilion);
+  color: var(--ink-dark);
 }
 
-/* Fine paper grain: one static, non-animated, non-interactive layer */
+/* Paper / obsidian grain, 3.5%. One static, non-interactive layer above the page, below the preloader. */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 60;
   pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.035;
+  mix-blend-mode: difference;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-blue);
-  outline-offset: 3px;
+  outline: 1.5px solid var(--accent-vermilion);
+  outline-offset: 4px;
 }
 
-/* ───────── Layout primitives ───────── */
-
-.shell {
-  width: 100%;
-  max-width: 1600px;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.grid-12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(1rem, 2vw, 2rem);
-}
-
-/* ───────── Type ───────── */
-
-.display {
-  font-family: var(--font-archivo-black), "Arial Black", Impact, sans-serif;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-}
-
-.label {
-  font-family: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-mute);
-}
-
-.hero-name {
-  font-size: min(19.5vw, 15.75rem);
-  line-height: 0.8;
-  letter-spacing: -0.045em;
-}
-
-/* ───────── Poster components ───────── */
-/* In the components layer so utility classes (hidden, md:hidden, ...) still win. */
+/* Components layer, so Tailwind utilities (text-[..], leading-.., normal-case) still override these. */
 @layer components {
+  /* ───────── Type ───────── */
 
-  /* Thick-bordered card with a hard offset shadow */
-  .poster-card {
-    background: var(--color-surface);
-    border: 3px solid var(--color-paper);
-    box-shadow: 8px 8px 0 var(--color-paper);
+  /* Oversized expressive serif: Instrument Serif, roman or italic */
+  .t-display {
+    font-family: var(--font-instrument-serif), "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(4.2rem, 9.5vw, 10rem);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
   }
-
-  /* Hover/focus: the card lifts toward the viewer */
-  .poster-lift {
-    transition:
-      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  .t-serif {
+    font-family: var(--font-instrument-serif), "Times New Roman", serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
-  .poster-lift:hover,
-  .poster-lift:focus-visible {
-    transform: translate(-3px, -3px);
-    box-shadow: 12px 12px 0 var(--color-paper);
+  .t-serif-lg {
+    font-family: var(--font-instrument-serif), "Times New Roman", serif;
+    font-size: clamp(2.6rem, 5.6vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
   }
-
-  /* Screenshot frame */
-  .shot {
-    background: var(--color-surface);
-    border: 3px solid var(--color-paper);
-    box-shadow: 9px 9px 0 var(--color-paper);
-    overflow: hidden;
-  }
-
-  .pbtn,
-  .pbtn-alt {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border: 3px solid var(--color-paper);
-    padding: 0.95rem 1.5rem;
-    font-family: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
-    font-size: var(--text-ui);
-    font-weight: 700;
-    letter-spacing: 0.02em;
+  /* Architectural sans: Syne, bold, uppercase */
+  .t-syne {
+    font-family: var(--font-syne), "Arial Black", sans-serif;
+    font-weight: 800;
     text-transform: uppercase;
-    transition:
-      transform 0.18s ease,
-      box-shadow 0.18s ease;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
   }
-  .pbtn {
-    background: var(--color-paper);
-    color: var(--color-ink);
-    box-shadow: 6px 6px 0 var(--color-blue);
-  }
-  .pbtn-alt {
-    background: var(--color-ink);
-    color: var(--color-paper);
-    box-shadow: 6px 6px 0 var(--color-paper);
-  }
-  .pbtn:hover,
-  .pbtn-alt:hover {
-    transform: translate(3px, 3px);
-    box-shadow: 3px 3px 0 var(--color-paper);
-  }
-  .pbtn:disabled,
-  .pbtn[aria-disabled="true"] {
-    cursor: not-allowed;
-    opacity: 0.5;
-    box-shadow: none;
-  }
-
-  /* Rounded outline chip, like the nav pills */
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    border: 2px solid var(--color-paper);
-    border-radius: 9999px;
-    padding: 0.3rem 0.85rem;
+  /* Museum catalog numerals. Space Mono, tiny, used only for indexes and figure labels. */
+  .t-catalog {
     font-family: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: none;
-    line-height: 1.2;
+    font-size: 0.68rem;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
-}
 
-.sr-only {
-  text-transform: none !important;
-}
+  .shell {
+    width: 100%;
+    max-width: 1720px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
 
-/* Full-bleed blue scope (Contact). Utilities read these variables, so the
-   text, borders and muted tones flip automatically inside it. */
-.theme-blue {
-  --color-ink: #2c4bff;
-  --color-surface: #f3efe4;
-  --color-paper: #f3efe4;
-  --color-line: rgb(243 239 228 / 0.45);
-  --color-mute: rgb(243 239 228 / 0.85);
-  --color-faint: rgb(243 239 228 / 0.6);
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-}
-.theme-blue ::selection {
-  background: #0f0f0f;
-  color: #f3efe4;
-}
-.theme-blue :focus-visible {
-  outline-color: #ffd84a;
-}
+  /* A 1px rule in the current ink, at low strength */
+  .rule {
+    border-color: color-mix(in srgb, var(--page-ink) 22%, transparent);
+  }
 
-/* Underline that draws in on hover/focus */
-.u-link {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 0% 3px;
-  transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.u-link:hover,
-.u-link:focus-visible {
-  background-size: 100% 3px;
+  /* Underline that draws in on hover/focus */
+  .u-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size 0.6s var(--ease-gallery);
+  }
+  .u-link:hover,
+  .u-link:focus-visible {
+    background-size: 100% 1px;
+  }
+
+
 }
 
 .skip-link {
   position: fixed;
   left: 1rem;
   top: 1rem;
-  z-index: 100;
+  z-index: 200;
   padding: 0.6rem 1rem;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
+  background: var(--bg-gallery);
+  color: var(--ink-dark);
+  font-family: var(--font-space-mono), ui-monospace, monospace;
   font-size: 0.75rem;
   transform: translateY(-200%);
 }
@@ -255,87 +176,56 @@ body::after {
   transform: none;
 }
 
-/* ───────── Motion ───────── */
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.animate-fade-in {
-  animation: fade-in 0.3s ease-out both;
-}
-
-/* Hero entrance: pure CSS, so it starts at first paint instead of waiting for JavaScript. */
-@keyframes intro-rise {
-  from {
-    transform: translateY(105%);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes intro-wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes intro-pop {
-  from {
-    scale: 0.2;
-    opacity: 0;
-  }
-  to {
-    scale: 1;
-    opacity: 1;
-  }
-}
-@keyframes intro-fade {
-  from {
-    opacity: 0;
-    translate: 0 18px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
 @layer components {
-  .intro-rise {
-    animation: intro-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: var(--d, 0s);
+  /* Words inside KineticTextMask: the mask clips, the inner span travels */
+  .k-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0.1em 0.06em 0.16em;
+    margin: -0.1em -0.06em -0.16em;
   }
-  .intro-wipe {
-    animation: intro-wipe 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: var(--d, 0s);
+  .k-inner {
+    display: inline-block;
+    will-change: transform;
+    /* Hidden in the server HTML until JS has parked the word below its mask, so nothing flashes */
+    visibility: hidden;
   }
-  .intro-pop {
-    animation: intro-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    animation-delay: var(--d, 0s);
+  [data-k-ready] .k-inner {
+    visibility: visible;
   }
-  .intro-fade {
-    animation: intro-fade 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: var(--d, 0s);
+  .k-em {
+    font-family: var(--font-instrument-serif), "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
+
+
 }
 
-/* Tech band: two identical halves, so -50% loops seamlessly */
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
+/* Hovering one row of an index quiets the others */
+.arc-row {
+  transition: opacity 0.55s var(--ease-gallery);
 }
-@layer components {
-  .marquee-track {
-    display: flex;
-    width: max-content;
-    animation: marquee 45s linear infinite;
+.index-list:has(.arc-row:hover) .arc-row:not(:hover) {
+  opacity: 0.38;
+}
+
+/* Preloader is visible in the server HTML (no flash of content); skipped when the inline script marks the session */
+html[data-intro="skip"] .preloader {
+  display: none;
+}
+
+/* The native cursor stays on touch and when the custom cursor is off. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-cursor="on"],
+  html[data-cursor="on"] a,
+  html[data-cursor="on"] button,
+  html[data-cursor="on"] [role="button"],
+  html[data-cursor="on"] input,
+  html[data-cursor="on"] textarea {
+    cursor: none;
   }
 }
 
@@ -351,22 +241,15 @@ body::after {
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
-  /* A finished marquee would show its second half; keep the first */
-  .marquee-track {
-    animation: none !important;
-  }
 }
-
-/* ───────── Scrollbar ───────── */
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-ink);
+  background: var(--page-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-paper);
-  border: 2px solid var(--color-ink);
+  background: color-mix(in srgb, var(--page-ink) 40%, transparent);
 }

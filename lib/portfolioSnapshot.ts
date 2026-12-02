@@ -7,6 +7,7 @@ export const REVALIDATE_SECONDS = 3600;
 export interface PortfolioSnapshot {
   projects: FunctionReturnType<typeof api.portfolio.getProjects>;
   experience: FunctionReturnType<typeof api.portfolio.getExperience>;
+  skills: FunctionReturnType<typeof api.portfolio.getSkills>;
   skillGroups: FunctionReturnType<typeof api.portfolio.getSkillGroups>;
   education: FunctionReturnType<typeof api.portfolio.getEducation>;
   achievements: FunctionReturnType<typeof api.portfolio.getAchievements>;
@@ -55,9 +56,10 @@ export async function getPortfolioSnapshot(): Promise<Partial<PortfolioSnapshot>
     }
   };
 
-  const [projects, experience, skillGroups, education, achievements] = await Promise.all([
+  const [projects, experience, skills, skillGroups, education, achievements] = await Promise.all([
     read("projects", api.portfolio.getProjects),
     read("experience", api.portfolio.getExperience),
+    read("skills", api.portfolio.getSkills),
     read("skillGroups", api.portfolio.getSkillGroups),
     read("education", api.portfolio.getEducation),
     read("achievements", api.portfolio.getAchievements),
@@ -66,6 +68,7 @@ export async function getPortfolioSnapshot(): Promise<Partial<PortfolioSnapshot>
   const snapshot: Partial<PortfolioSnapshot> = {};
   if (projects) snapshot.projects = projects;
   if (experience) snapshot.experience = experience;
+  if (skills) snapshot.skills = skills;
   if (skillGroups) snapshot.skillGroups = skillGroups;
   if (education) snapshot.education = education;
   if (achievements) snapshot.achievements = achievements;

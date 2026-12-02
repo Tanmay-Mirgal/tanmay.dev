@@ -1,29 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo_Black, Space_Grotesk, Space_Mono } from "next/font/google";
+import { Instrument_Serif, Space_Grotesk, Space_Mono, Syne } from "next/font/google";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
-const archivoBlack = Archivo_Black({
-  variable: "--font-archivo-black",
+// Artistic display serif: roman + italic, set oversized for emotional contrast
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
   weight: "400",
+  style: ["normal", "italic"],
   // block, not swap: the hero name is huge, and a late swap reflows it (layout shift)
   display: "block",
 });
 
+// Architectural sans for uppercase wordmarks
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  display: "block",
+});
+
+// Readable body. Satoshi isn't on Google Fonts, so Space Grotesk carries the body.
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
 
+// Museum catalog numerals only: [ 01 ], FIG. 02
 const spaceMono = Space_Mono({
   variable: "--font-space-mono",
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400"],
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f3efe4",
+  themeColor: "#0e0d0c",
 };
 
 export const metadata: Metadata = {
@@ -90,11 +102,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Decides before first paint whether the preloader plays: once per session, never with reduced motion. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var d=document.documentElement;if(sessionStorage.getItem("exhibition-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)d.dataset.intro="skip";if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.dataset.cursor="on"}catch(e){}`,
+          }}
+        />
+        <noscript>
+          <style>{`.preloader{display:none!important}.k-inner{visibility:visible!important}`}</style>
+        </noscript>
+      </head>
       {/* suppressHydrationWarning: browser extensions (e.g. Grammarly) add attributes to <body> before React loads */}
       <body
         suppressHydrationWarning
-        className={`${archivoBlack.variable} ${spaceGrotesk.variable} ${spaceMono.variable} antialiased`}
+        className={`${instrumentSerif.variable} ${syne.variable} ${spaceGrotesk.variable} ${spaceMono.variable} antialiased`}
       >
         <a href="#main" className="skip-link">
           Skip to content
