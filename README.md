@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://tanmaymirgal.dev/opengraph-image.png" alt="Tanmay Mirgal - Portfolio Banner" width="100%" style="border-radius: 12px; margin-bottom: 20px;" />
+<img src=".github/banners/github.png" alt="Tanmay Mirgal - Portfolio Banner" width="100%" style="border-radius: 12px; margin-bottom: 20px;" />
 
 # ✦ T A N M A Y . D E V ✦
 ### Architecting Intelligence. Dominating Complexity.
