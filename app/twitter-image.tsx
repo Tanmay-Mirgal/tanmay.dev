@@ -1,7 +1,7 @@
-import { TICKET_ALT, renderTicket } from "@/lib/banners/ticket";
+import { OG_ALT, renderOpenGraph } from "@/lib/banners/openGraph";
 
-export const alt = TICKET_ALT;
-export const size = { width: 1200, height: 600 };
+export const alt = OG_ALT;
+export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default renderTicket;
+export default renderOpenGraph;
