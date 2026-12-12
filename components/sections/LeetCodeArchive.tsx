@@ -20,7 +20,7 @@ const fmtDate = (iso: string) =>
 function Metric({ value, label, note }: { value: string; label: string; note?: string }) {
   return (
     <div>
-      <p className="t-serif text-[clamp(3.4rem,7vw,7.5rem)] leading-[0.9] tracking-[-0.03em] tabular-nums">{value}</p>
+      <p className="t-serif text-[clamp(3rem,7vw,7.5rem)] leading-[0.9] tracking-[-0.03em] tabular-nums">{value}</p>
       <p className="t-catalog mt-3 opacity-80">{label}</p>
       {note && <p className="t-catalog mt-1 !normal-case opacity-50">{note}</p>}
     </div>
@@ -73,7 +73,7 @@ export function LeetCodeArchive() {
   };
 
   return (
-    <section id="proof" data-room="void" aria-labelledby="proof-title" className="relative py-[clamp(6rem,12vw,12rem)]">
+    <section id="proof" data-room="void" aria-labelledby="proof-title" className="relative py-[var(--section-y)]">
       <div className="shell">
         <p className="t-catalog mb-[clamp(2rem,5vw,4rem)] flex items-center gap-3 opacity-70">
           <span>[ 02 ]</span>
@@ -88,14 +88,14 @@ export function LeetCodeArchive() {
           className="t-display max-w-[14ch]"
         />
 
-        <div className="mt-[clamp(3rem,7vw,6rem)] grid gap-x-10 gap-y-10 sm:grid-cols-3">
+        <div className="mt-[var(--block-gap)] grid gap-x-10 gap-y-10 sm:grid-cols-3">
           <Metric value={data ? String(s!.total) : "--"} label="Total solved" note={data && live ? `${s!.easy} easy / ${s!.medium} medium / ${s!.hard} hard` : undefined} />
           <Metric value={data && live ? mh : "--"} label="Medium to hard ratio" note={data && live ? `${s!.medium} medium for ${s!.hard} hard` : undefined} />
           <Metric value={data && live ? String(data.maxStreak) : "--"} label="Max streak, days" note={data && live ? `${data.currentStreak} current, ${data.activeDays} active days in 52 weeks` : undefined} />
         </div>
 
         {/* Heatmap */}
-        <div className="mt-[clamp(3rem,7vw,6rem)]">
+        <div className="mt-[var(--block-gap)]">
           <div className="mb-4 flex min-h-[1.6em] items-baseline justify-between gap-6">
             <p className="t-catalog opacity-70" aria-live="polite">
               {failed || (data && !live)
@@ -147,7 +147,7 @@ export function LeetCodeArchive() {
 
         {/* Difficulty breakdown */}
         {data && live && (
-          <div className="mt-[clamp(3rem,7vw,6rem)]">
+          <div className="mt-[var(--block-gap)]">
             <Rule />
             {bars.map(([name, n]) => (
               <div key={name}>

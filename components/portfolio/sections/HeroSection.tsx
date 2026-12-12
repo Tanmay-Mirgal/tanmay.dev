@@ -15,7 +15,7 @@ export function HeroSection() {
     <section
       id="top"
       data-room="void"
-      className="relative flex min-h-[100svh] flex-col justify-between pb-24 pt-[var(--header-h)] sm:pb-10"
+      className="relative flex min-h-[100svh] flex-col justify-between pb-28 pt-[var(--header-h)] sm:pb-10"
     >
       <div className="shell relative flex flex-1 flex-col justify-center pt-6">
         <p className="t-catalog mb-[clamp(1rem,3vw,2.5rem)] flex items-center gap-3 opacity-70">
@@ -42,7 +42,7 @@ export function HeroSection() {
         </h1>
       </div>
 
-      <div className="shell relative flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+      <div className="shell relative flex flex-wrap items-end justify-between gap-x-8 gap-y-8">
         <KineticTextMask
           as="p"
           by="lines"

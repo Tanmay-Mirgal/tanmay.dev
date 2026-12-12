@@ -103,7 +103,7 @@ export function DialogueSection() {
       id="dialogue"
       data-room="void"
       aria-labelledby="dialogue-title"
-      className="relative flex min-h-[100svh] flex-col pt-[clamp(6rem,12vw,12rem)]"
+      className="relative flex min-h-[100svh] flex-col pt-[var(--section-y)]"
     >
       <div className="shell flex-1">
         <p className="t-catalog mb-[clamp(2rem,5vw,4rem)] flex items-center gap-3 opacity-70">
@@ -119,7 +119,7 @@ export function DialogueSection() {
           className="t-display max-w-[14ch] italic"
         />
 
-        <div className="mt-[clamp(3.5rem,8vw,7rem)] grid gap-x-[clamp(2rem,6vw,8rem)] gap-y-16 lg:grid-cols-12">
+        <div className="mt-[var(--block-gap)] grid gap-x-[clamp(2rem,6vw,8rem)] gap-y-16 lg:grid-cols-12">
           {/* The note */}
           <div className="min-h-[26rem] lg:col-span-6">
             <AnimatePresence mode="wait" initial={false}>
@@ -132,7 +132,7 @@ export function DialogueSection() {
                   animate={{ y: 0, clipPath: "inset(0 0 -20% 0)" }}
                   exit={{ y: -24, clipPath: "inset(100% 0 0 0)" }}
                   transition={{ duration: 0.8, ease: OPEN }}
-                  className="space-y-10"
+                  className="space-y-[clamp(2rem,4vw,2.75rem)]"
                 >
                   <div>
                     <Label htmlFor="fromEmail" n="[ a ]">
@@ -254,7 +254,7 @@ export function DialogueSection() {
             </button>
             <p className="t-catalog mt-3 opacity-55">Click to copy</p>
 
-            <ul className="mt-14">
+            <ul className="mt-[clamp(2.5rem,5vw,3.5rem)]">
               <Rule />
               {(
                 [
@@ -282,7 +282,7 @@ export function DialogueSection() {
         </div>
       </div>
 
-      <footer className="shell mt-[clamp(5rem,10vw,9rem)] pb-24 sm:pb-8">
+      <footer className="shell mt-[var(--block-gap)] pb-28 sm:pb-8">
         <Rule />
         <div className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="t-catalog opacity-60">© 2026 Tanmay Mirgal</p>

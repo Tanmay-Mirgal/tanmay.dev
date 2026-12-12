@@ -67,8 +67,8 @@ export function ManifestoSection() {
           const dir = i % 2 === 0 ? 1 : -1;
           gsap.fromTo(
             el,
-            { x: dir * 56 },
-            { x: dir * -56, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } }
+            { x: dir * 24 },
+            { x: dir * -24, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 1 } }
           );
         });
       });
@@ -83,7 +83,7 @@ export function ManifestoSection() {
       ref={root}
       data-room="gallery"
       aria-labelledby="manifesto-title"
-      className="relative scroll-mt-0 overflow-x-clip py-[clamp(6rem,13vw,13rem)]"
+      className="relative scroll-mt-0 overflow-x-clip py-[var(--section-y)]"
     >
       <div className="shell">
         <p className="t-catalog mb-[clamp(2.5rem,6vw,5rem)] flex items-center gap-3 opacity-70">
@@ -103,12 +103,12 @@ export function ManifestoSection() {
           I build for production reliability: typed full-stack applications on Next.js and Convex, computer-vision models that run on a schedule rather than in a notebook, ML pipelines that are versioned and reproducible (Airflow, DVC, MLflow), and containerised infrastructure that deploys the same way twice.
         </p>
 
-        <div className="-mx-[var(--gutter)] mt-[clamp(4rem,9vw,8rem)] border-y border-[color-mix(in_srgb,var(--page-ink)_26%,transparent)] py-[clamp(1rem,2vw,1.6rem)]">
+        <div className="-mx-[var(--gutter)] mt-[var(--block-gap)] border-y border-[color-mix(in_srgb,var(--page-ink)_26%,transparent)] py-[clamp(1rem,2vw,1.6rem)]">
           <VelocityRibbon items={pillarNames} duration={60} />
         </div>
 
         {/* Practice: Convex `skills` */}
-        <div className="mt-[clamp(4rem,9vw,8rem)]">
+        <div className="mt-[var(--block-gap)]">
           <div className="mb-6 flex items-baseline justify-between gap-6">
             <h2 className="t-catalog opacity-70">Disciplines</h2>
             <p className="t-catalog opacity-50">{skills ? `${skills.length} disciplines` : ""}</p>
@@ -141,7 +141,7 @@ export function ManifestoSection() {
         </div>
 
         {/* Toolkit: Convex `skillGroups` */}
-        <div className="mt-[clamp(4rem,9vw,8rem)]">
+        <div className="mt-[var(--block-gap)]">
           <div className="mb-6">
             <h2 className="t-catalog opacity-70">Domain matrix</h2>
           </div>
@@ -157,7 +157,7 @@ export function ManifestoSection() {
               ))
             : pillars.map((group, i) => (
                 <Fragment key={group.title}>
-                  <div className="grid grid-cols-12 gap-x-6 gap-y-3 py-[clamp(1.2rem,2.4vw,2rem)]">
+                  <div className="grid grid-cols-12 gap-x-6 gap-y-3 py-[clamp(1.4rem,2.6vw,2.2rem)]">
                     <span className="t-catalog col-span-2 pt-[0.35em] opacity-60 sm:col-span-1">{pad(i)} /</span>
                     <h3 className="t-syne col-span-10 text-[clamp(0.95rem,1.4vw,1.2rem)] !leading-[1.2] sm:col-span-4">
                       {group.title}

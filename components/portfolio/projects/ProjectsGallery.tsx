@@ -64,7 +64,7 @@ export function ProjectsGallery({ projects, onOpen }: Props) {
             start: "top top",
             end: () => `+=${distance()}`,
             pin: true,
-            scrub: 1,
+            scrub: 0.8,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 1,
@@ -90,7 +90,7 @@ export function ProjectsGallery({ projects, onOpen }: Props) {
   );
 
   return (
-    <div ref={pin} className="relative flex flex-col justify-center overflow-hidden py-[clamp(5rem,12vw,8rem)] md:h-[100svh] md:py-0">
+    <div ref={pin} className="relative flex flex-col justify-center overflow-hidden py-[var(--section-y)] md:h-[100svh] md:py-0">
       <div ref={viewport} className="[scrollbar-width:none] md:overflow-x-auto [&::-webkit-scrollbar]:hidden">
         <ul
           ref={track}
@@ -150,8 +150,8 @@ export function ProjectsGallery({ projects, onOpen }: Props) {
                     />
                   </button>
 
-                  <div className="mt-5 flex items-end justify-between gap-6">
-                    <h3 className="t-serif text-[clamp(2.2rem,4.6vw,5rem)] leading-[0.95] tracking-[-0.03em]">{project.title}</h3>
+                  <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                    <h3 className="t-serif min-w-0 text-[clamp(2rem,4.2vw,4.6rem)] leading-[0.95] tracking-[-0.03em]">{project.title}</h3>
                     <button
                       type="button"
                       onClick={() => onOpen(project, i)}
@@ -179,7 +179,7 @@ export function ProjectsGallery({ projects, onOpen }: Props) {
         </ul>
       </div>
 
-      <div className="shell pointer-events-none mt-8 flex items-center gap-5 md:absolute md:inset-x-0 md:bottom-8 md:mt-0">
+      <div className="shell pointer-events-none mt-[var(--block-gap)] flex items-center gap-5 md:absolute md:inset-x-0 md:bottom-8 md:mt-0">
         <span ref={counter} className="t-catalog tabular-nums">
           01 / {String(projects.length).padStart(2, "0")}
         </span>

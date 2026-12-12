@@ -108,12 +108,12 @@ function Row({ date, title, sub, children, preview, onPreview, onSelect, href, a
   const head = (
     <span className="grid w-full grid-cols-12 items-baseline gap-x-6 gap-y-2 text-left">
       <span className="t-catalog col-span-12 opacity-60 sm:col-span-2">{date}</span>
-      <span className="col-span-12 sm:col-span-6">
+      <span className="col-span-12 min-w-0 sm:col-span-6">
         <span className="t-serif block text-[clamp(1.6rem,3.2vw,3.2rem)] leading-[1.02] transition-transform duration-700 [transition-timing-function:var(--ease-gallery)] group-hover/row:translate-x-3 group-focus-visible/row:translate-x-3">
           {title}
         </span>
       </span>
-      <span className="col-span-10 text-[0.92rem] leading-[1.5] opacity-75 sm:col-span-3">{sub}</span>
+      <span className="col-span-10 text-[0.92rem] leading-[1.5] opacity-75 sm:col-span-3 sm:pr-2">{sub}</span>
       <span className="t-catalog col-span-2 text-right sm:col-span-1">{interactive ? (href ? "↗" : "+") : ""}</span>
     </span>
   );
@@ -138,7 +138,7 @@ function Row({ date, title, sub, children, preview, onPreview, onSelect, href, a
         ) : (
           head
         )}
-        {children && <div className="mt-4 grid grid-cols-12 gap-x-6"><div className="col-span-12 sm:col-span-6 sm:col-start-3">{children}</div></div>}
+        {children && <div className="mt-5 grid grid-cols-12 gap-x-6"><div className="col-span-12 sm:col-span-6 sm:col-start-3">{children}</div></div>}
       </div>
     </li>
   );
@@ -146,10 +146,10 @@ function Row({ date, title, sub, children, preview, onPreview, onSelect, href, a
 
 function Chapter({ n, label, title, children }: { n: string; label: string; title: string; children: ReactNode }) {
   return (
-    <div className="mt-[clamp(4rem,9vw,8rem)] first:mt-0">
-      <div className="mb-8 flex items-end justify-between gap-6">
+    <div className="mt-[var(--block-gap)] first:mt-0">
+      <div className="mb-[clamp(1.5rem,3vw,2.5rem)] flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <KineticTextMask as="h3" text={title} className="t-serif text-[clamp(2.8rem,6vw,6.5rem)] leading-[0.92] tracking-[-0.03em]" />
-        <p className="t-catalog shrink-0 pb-3 opacity-60">
+        <p className="t-catalog shrink-0 pb-2 opacity-60">
           [ {n} ] {label}
         </p>
       </div>
@@ -210,9 +210,9 @@ export function ArchiveSection() {
     );
 
   return (
-    <section id="archive" ref={root} data-room="gallery" aria-labelledby="archive-title" className="relative py-[clamp(6rem,13vw,13rem)]">
+    <section id="archive" ref={root} data-room="gallery" aria-labelledby="archive-title" className="relative py-[var(--section-y)]">
       <div className="shell">
-        <p className="t-catalog mb-[clamp(2.5rem,6vw,5rem)] flex items-center gap-3 opacity-70">
+        <p className="t-catalog mb-[var(--block-gap)] flex items-center gap-3 opacity-70">
           <span>[ 04 ]</span>
           <span aria-hidden="true" className="h-px w-10 bg-current" />
           <span id="archive-title">Engineering track record</span>

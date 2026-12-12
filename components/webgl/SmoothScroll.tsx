@@ -29,7 +29,7 @@ export function SmoothScroll() {
 
     let lenis: Lenis | null = null;
     if (!mq.matches) {
-      lenis = new Lenis({ lerp: 0.085, smoothWheel: true, anchors: { offset: 0 }, autoRaf: false });
+      lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.9, anchors: { offset: 0 }, autoRaf: false });
       lenisInstance = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       // The preloader holds the page still until its curtain clears

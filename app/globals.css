@@ -40,6 +40,8 @@
   --page-rule: rgb(242 237 228 / 0.18);
   --gutter: clamp(1.25rem, 3.6vw, 3.5rem);
   --header-h: 76px;
+  --section-y: clamp(5rem, 11vw, 11rem);
+  --block-gap: clamp(3.5rem, 8vw, 7rem);
   color-scheme: dark;
 }
 
